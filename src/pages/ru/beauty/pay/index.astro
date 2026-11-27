@@ -170,7 +170,10 @@ const plans = [
         showError('')
         buttons.forEach((x) => { x.disabled = true })
         try {
-          const { data } = await checkout({ plan: b.dataset.plan })
+          const plan = b.dataset.plan
+          // Нажатие — здесь, покупку сообщит сервер к этому же посетителю (functions/yookassa.js)
+          window.ficus?.hit('paywall_checkout', { tier: `ru_${plan}`, period: plan, trial: 'false' })
+          const { data } = await checkout({ plan, analytics: window.ficus?.visitor?.() ?? null })
           location.href = data.url
         } catch (e) {
           showError(e.code === 'functions/failed-precondition'

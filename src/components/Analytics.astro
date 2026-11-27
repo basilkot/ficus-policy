@@ -8,6 +8,10 @@ import { endpoint, measurementId } from '../data/analytics'
  *
  * Наружу отдаётся `ficus.hit(event, params)` — им пользуются переход и кнопки магазинов.
  * Без идентификатора это пустая функция: вызовы остаются на месте, а запросов нет.
+ *
+ * `ficus.visitor()` — посетитель и сессия, под которыми страница считает события. Нужен
+ * странице оплаты: о покупке сообщает сервер, когда ЮKassa её подтвердит, и событие
+ * должно лечь к тому же посетителю. Без идентификатора — `null`.
  */
 ---
 
@@ -96,7 +100,12 @@ import { endpoint, measurementId } from '../data/analytics'
       }
     }
 
-    window.ficus = { hit: tid ? hit : function () {} }
+    window.ficus = {
+      hit: tid ? hit : function () {},
+      visitor: function () {
+        return tid ? { client: visitor.value, session: session.value } : null
+      },
+    }
     window.ficus.hit('page_view')
   })()
 </script>
